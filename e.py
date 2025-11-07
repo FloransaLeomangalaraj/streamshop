@@ -5,8 +5,8 @@ import os
 st.set_page_config(page_title="E-Commerce Store", page_icon="🛍️", layout="wide")
 
 # ---------- HEADER ----------
-st.title("🛍️ Welcome to StreamShop")
-st.write("Your one-stop online store built using Streamlit!")
+st.title("🛍️ Welcome to FS Mart")
+st.write("Your one-stop online store for all items")
 
 st.divider()
 
@@ -17,7 +17,7 @@ category = st.sidebar.selectbox("Choose a category", ["All", "Electronics", "Fas
 price_range = st.sidebar.slider("Select Price Range", 100, 5000, (500, 3000))
 st.sidebar.write(f"Showing items between ₹{price_range[0]} - ₹{price_range[1]}")
 
-st.sidebar.write("Made with ❤️ using Streamlit")
+st.sidebar.write("Made with ❤️")
 
 # ---------- PRODUCT DATA ----------
 products = [
@@ -65,4 +65,4 @@ for i, product in enumerate(products):
             st.button(f"🛒 Add {product['name']} to Cart", key=product["name"])
 
 st.divider()
-st.write("© 2025 StreamShop - All Rights Reserved")
+st.write("© 2025 FS MART - All Rights Reserved")
