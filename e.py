@@ -6,18 +6,22 @@ st.set_page_config(page_title="E-Commerce Store", page_icon="🛍️", layout="w
 
 # ---------- HEADER ----------
 st.title("🛍️ Welcome to FS Mart")
-st.write("Your one-stop online store for all items")
+st.write("Your one-stop online store!")
 
 st.divider()
+
+# ---------- SESSION STATE SETUP ----------
+# Used to store cart data between reruns
+if "cart" not in st.session_state:
+    st.session_state.cart = {}
 
 # ---------- SIDEBAR ----------
 st.sidebar.header("Filter Products")
 category = st.sidebar.selectbox("Choose a category", ["All", "Electronics", "Fashion", "Home Decor"])
-
 price_range = st.sidebar.slider("Select Price Range", 100, 5000, (500, 3000))
 st.sidebar.write(f"Showing items between ₹{price_range[0]} - ₹{price_range[1]}")
-
-st.sidebar.write("Made with ❤️")
+st.sidebar.divider()
+st.sidebar.write("Made with ❤️ ")
 
 # ---------- PRODUCT DATA ----------
 products = [
@@ -62,7 +66,49 @@ for i, product in enumerate(products):
 
             st.write(product["description"])
             st.metric(label="Price", value=f"₹{product['price']}")
-            st.button(f"🛒 Add {product['name']} to Cart", key=product["name"])
+
+            # Add to cart button
+            if st.button(f"🛒 Add to Cart", key=product["name"]):
+                if product["name"] in st.session_state.cart:
+                    st.session_state.cart[product["name"]]["quantity"] += 1
+                else:
+                    st.session_state.cart[product["name"]] = {
+                        "price": product["price"],
+                        "quantity": 1
+                    }
+                st.success(f"✅ Added {product['name']} to cart!")
 
 st.divider()
-st.write("© 2025 FS MART - All Rights Reserved")
+
+# ---------- CART & BILLING AREA ----------
+st.header("🧾 Your Cart & Billing")
+
+if not st.session_state.cart:
+    st.info("🛒 Your cart is empty. Add some products to see them here!")
+else:
+    total = 0
+    for item, details in st.session_state.cart.items():
+        col1, col2, col3, col4 = st.columns([3, 1, 1, 1])
+        with col1:
+            st.write(f"**{item}**")
+        with col2:
+            st.write(f"₹{details['price']}")
+        with col3:
+            st.write(f"Qty: {details['quantity']}")
+        with col4:
+            if st.button("❌ Remove", key=f"remove_{item}"):
+                st.session_state.cart.pop(item)
+                st.rerun()
+
+        total += details['price'] * details['quantity']
+
+    st.divider()
+    st.subheader(f"💰 Total Amount: ₹{total}")
+
+    # Checkout button
+    if st.button("✅ Proceed to Checkout"):
+        st.success("🎉 Order placed successfully! Thank you for shopping with us.")
+        st.session_state.cart.clear()
+
+st.divider()
+st.write("© 2025 FS mart - All Rights Reserved")
